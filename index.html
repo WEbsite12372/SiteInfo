@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Вайб-Студия | Портфолио Хаб</title>
+    <title>Вайб-ОС | Студия</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
     <style>
         :root {
@@ -30,23 +30,24 @@
             background-color: var(--bg-color); 
             color: var(--text-color); 
             transition: background-color 0.3s; 
-            min-height: 160vh; /* Высота для эффекта скролла сферы */
+            min-height: 150vh; /* Высота для работы скролла сферы */
         }
 
         #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
 
-        /* Верхняя панель управления */
+        /* Шапка управления */
         .controls-nav { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); z-index: 9999; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 50px; display: flex; gap: 15px; border: 1px solid rgba(255,255,255,0.05); }
         .theme-btn { background: none; border: 1px solid var(--text-muted); color: var(--text-color); padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
         .color-dot { width: 16px; height: 16px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
         .color-dot.active { border-color: white; }
 
-        /* Рабочий стол */
+        /* Рабочее пространство ОС */
         .desktop { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; pointer-events: none; z-index: 1; padding: 20px; }
 
-        /* Общие стили для окон Drag-and-Drop */
+        /* Базовые стили окон */
         .window { 
             position: absolute; 
+            width: 320px; /* Дефолтная ширина для ПК */
             background: var(--card-bg); 
             backdrop-filter: blur(20px); 
             -webkit-backdrop-filter: blur(20px);
@@ -54,21 +55,45 @@
             border-radius: var(--border-radius); 
             box-shadow: 0 20px 40px rgba(0,0,0,0.4);
             pointer-events: auto; 
+            cursor: default;
             overflow: hidden;
             transition: background 0.3s, border 0.3s;
         }
 
-        /* Расположение окон на ПК */
-        .win-about { width: 330px; top: 110px; left: 40px; z-index: 15; }
-        .win-projects { width: 380px; top: 150px; left: 410px; z-index: 10; }
-        .win-contact { width: 330px; top: 430px; left: 40px; z-index: 12; }
+        /* КООРДИНАТЫ ОКН ДЛЯ ПК */
+        .win-about { top: 120px; left: 50px; z-index: 10; }
+        .win-projects { top: 160px; left: 420px; z-index: 11; }
+        .win-contact { top: 440px; left: 50px; z-index: 12; }
 
-        /* Адаптивность под мобилки (экраны до 768px) */
+        /* Стили для списка твоих демо-сайтов */
+        .project-item { margin: 8px 0; }
+        .project-link {
+            display: block;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--window-border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .project-link:hover {
+            background: var(--accent-color);
+            color: #000;
+            transform: translateX(4px);
+        }
+
+        /* АДАПТИВ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ (Экран меньше 768px) */
         @media (max-width: 768px) {
-            .window { width: 290px !important; }
-            .win-about { top: 85px; left: 10px; }
-            .win-projects { top: 235px; left: 15px; }
-            .win-contact { top: 460px; left: 20px; }
+            .window {
+                width: 280px; /* Уменьшаем ширину окон, чтобы влезали в любой телефон */
+            }
+            /* Складываем окна аккуратным каскадом с небольшим сдвигом */
+            .win-about { top: 90px; left: 10px; }
+            .win-projects { top: 220px; left: 20px; }
+            .win-contact { top: 490px; left: 30px; }
         }
 
         /* Шапка окна */
@@ -81,53 +106,19 @@
             cursor: move; 
             border-bottom: 1px solid var(--window-border);
         }
+
         .window-dots { display: flex; gap: 6px; }
         .dot { width: 10px; height: 10px; border-radius: 50%; }
-        .window-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); font-family: monospace; }
+        .window-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 
-        /* Внутренний контент */
         .window-content { padding: 20px; }
         .window-content h2 { font-size: 1.3rem; margin-bottom: 10px; color: var(--accent-color); }
         .window-content p { font-size: 0.9rem; line-height: 1.5; color: var(--text-color); }
 
-        /* Стили для списка демо-сайтов */
-        .projects-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-        .project-link { 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between; 
-            padding: 12px 16px; 
-            background: rgba(255,255,255,0.03); 
-            border: 1px solid rgba(255,255,255,0.05); 
-            border-radius: 8px; 
-            color: var(--text-color); 
-            text-decoration: none; 
-            font-size: 0.9rem; 
-            font-weight: 600;
-            transition: 0.2s; 
-        }
-        .project-link:hover { 
-            background: var(--accent-color); 
-            color: #000; 
-            transform: translateX(4px); 
-        }
-        .project-link span.badge {
-            font-size: 0.75rem;
-            padding: 2px 6px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 4px;
-            color: var(--text-muted);
-        }
-        .project-link:hover span.badge {
-            background: rgba(0,0,0,0.15);
-            color: #000;
-        }
-
-        /* Кнопка связи */
         .os-btn { display: block; width: 100%; text-align: center; background: var(--accent-color); color: #000; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 15px; transition: 0.2s; }
         .os-btn:hover { transform: scale(1.02); opacity: 0.9; }
 
-        .bg-hint { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--text-muted); font-size: 0.8rem; text-align: center; pointer-events: none; z-index: 0; width: 90%; }
+        .bg-hint { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); color: var(--text-muted); font-size: 0.85rem; text-align: center; pointer-events: none; z-index: 0; }
     </style>
 </head>
 <body>
@@ -155,15 +146,181 @@
                     <div class="dot" style="background: #ffbd2e;"></div>
                     <div class="dot" style="background: #27c93f;"></div>
                 </div>
-                <div class="window-title">bio.sys</div>
+                <div class="window-title">about.sys</div>
             </div>
             <div class="window-content">
                 <h2>Вайб-студия</h2>
-                <p>Привет! Мне 13 лет. Я создаю кастомных Telegram-ботов на Python и разрабатываю интерактивные веб-интерфейсы с 3D-графикой.</p>
+                <p>Привет! Мне 13 лет, я начинающий вайбкодер. Пишу стильных Telegram-ботов и собираю технологичные веб-интерфейсы.</p>
             </div>
         </div>
 
         <div class="window win-projects">
             <div class="window-header">
                 <div class="window-dots">
-                    <div class="dot" style="background: #ff5f5
+                    <div class="dot" style="background: #ff5f56;"></div>
+                    <div class="dot" style="background: #ffbd2e;"></div>
+                    <div class="dot" style="background: #27c93f;"></div>
+                </div>
+                <div class="window-title">projects.exe</div>
+            </div>
+            <div class="window-content">
+                <h2>Мои Демо-Сайты</h2>
+                <p style="margin-bottom: 8px;">Кликни, чтобы запустить проект в новой вкладке:</p>
+                
+                <div class="project-item"><a href="https://website12372.github.io/DemoSite/" target="_blank" class="project-link">🌐 Демо-версия #1</a></div>
+                <div class="project-item"><a href="https://website12372.github.io/DemoSite1/" target="_blank" class="project-link">🌐 Демо-версия #2</a></div>
+                <div class="project-item"><a href="https://website12372.github.io/Demosite2/" target="_blank" class="project-link">🌐 Демо-версия #3</a></div>
+                <div class="project-item"><a href="https://website12372.github.io/Demosite3/" target="_blank" class="project-link">🌐 Демо-версия #4</a></div>
+                <div class="project-item"><a href="https://website12372.github.io/Demosite4/" target="_blank" class="project-link">🌐 Демо-версия #5</a></div>
+            </div>
+        </div>
+
+        <div class="window win-contact">
+            <div class="window-header">
+                <div class="window-dots">
+                    <div class="dot" style="background: #ff5f56;"></div>
+                    <div class="dot" style="background: #ffbd2e;"></div>
+                    <div class="dot" style="background: #27c93f;"></div>
+                </div>
+                <div class="window-title">contact.lnk</div>
+            </div>
+            <div class="window-content">
+                <h2>Связь</h2>
+                <p>Готов упаковать твоего бота в крутой цифровой проект.</p>
+                <a href="https://t.me/Podneb3s_fog" target="_blank" class="os-btn">Открыть Telegram</a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bg-hint">
+        Окна можно свободно перетаскивать мышкой и тапать на них • Скролль фон для анимации сферы
+    </div>
+
+    <script>
+        /* UI Logic (Темы и цвета) */
+        function setTheme(t) { document.documentElement.setAttribute('data-theme', t); }
+        function setAccent(c, el) {
+            document.documentElement.style.setProperty('--accent-color', c);
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            el.classList.add('active');
+            if(globeParticles) globeParticles.material.color.set(c);
+        }
+
+        /* ENGINE: Drag and Drop для окон */
+        let highestZ = 20;
+        
+        document.querySelectorAll('.window').forEach(win => {
+            const header = win.querySelector('.window-header');
+            
+            win.addEventListener('mousedown', () => { bringToFront(win); });
+            win.addEventListener('touchstart', () => { bringToFront(win); }, {passive: true});
+
+            let isDragging = false;
+            let startX, startY, startLeft, startTop;
+
+            header.addEventListener('mousedown', dragStart);
+            header.addEventListener('touchstart', dragStart, {passive: false});
+
+            function dragStart(e) {
+                isDragging = true;
+                const event = e.type === 'touchstart' ? e.touches[0] : e;
+                
+                startX = event.clientX;
+                startY = event.clientY;
+                startLeft = win.offsetLeft;
+                startTop = win.offsetTop;
+
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', dragEnd);
+                document.addEventListener('touchmove', drag, {passive: false});
+                document.addEventListener('touchend', dragEnd);
+            }
+
+            function drag(e) {
+                if (!isDragging) return;
+                if (e.type === 'touchmove') e.preventDefault(); // Блокируем системный скролл при переносе окна
+                
+                const event = e.type === 'touchmove' ? e.touches[0] : e;
+                const dx = event.clientX - startX;
+                const dy = event.clientY - startY;
+
+                win.style.left = (startLeft + dx) + 'px';
+                win.style.top = (startTop + dy) + 'px';
+            }
+
+            function dragEnd() {
+                isDragging = false;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', dragEnd);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('touchend', dragEnd);
+            }
+        });
+
+        function bringToFront(element) {
+            highestZ++;
+            element.style.zIndex = highestZ;
+        }
+
+        /* Three.js Logic (3D-сфера) */
+        let scene, camera, renderer, globeParticles, particlesGeometry, spherePositions, randomPositions;
+        let currentScroll = 0, targetScroll = 0;
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 3;
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            const count = 5000;
+            particlesGeometry = new THREE.BufferGeometry();
+            spherePositions = new Float32Array(count * 3);
+            randomPositions = new Float32Array(count * 3);
+
+            for (let i = 0; i < count; i++) {
+                const phi = Math.acos(-1 + (2 * i) / count);
+                const theta = Math.sqrt(count * Math.PI) * i;
+                spherePositions[i*3] = Math.sin(phi) * Math.cos(theta);
+                spherePositions[i*3+1] = Math.sin(phi) * Math.sin(theta);
+                spherePositions[i*3+2] = Math.cos(phi);
+                randomPositions[i*3] = (Math.random() - 0.5) * 10;
+                randomPositions[i*3+1] = (Math.random() - 0.5) * 10;
+                randomPositions[i*3+2] = (Math.random() - 0.5) * 10;
+            }
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(spherePositions), 3));
+            const material = new THREE.PointsMaterial({ size: 0.015, color: 0x00f2ff, transparent: true });
+            globeParticles = new THREE.Points(particlesGeometry, material);
+            scene.add(globeParticles);
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            currentScroll += (targetScroll - currentScroll) * 0.05;
+            const pos = particlesGeometry.attributes.position.array;
+            for (let i = 0; i < pos.length; i++) {
+                pos[i] = spherePositions[i] + (randomPositions[i] - spherePositions[i]) * currentScroll;
+            }
+            particlesGeometry.attributes.position.needsUpdate = true;
+            globeParticles.rotation.y += 0.003;
+            globeParticles.rotation.x += 0.001;
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('scroll', () => {
+            targetScroll = Math.min(1, window.scrollY / (document.body.scrollHeight - window.innerHeight));
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        init();
+    </script>
+</body>
+</html>
