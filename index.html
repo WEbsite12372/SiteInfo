@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вайб-Студия | Портфолио Хаб</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #060709;
+            --card-bg: rgba(15, 16, 22, 0.75);
+            --window-border: rgba(255, 255, 255, 0.08);
+            --text-color: #e2e4e9;
+            --text-muted: #6c7283;
+            --accent-color: #00f2ff;
+            --border-radius: 12px;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #eef1f6;
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --window-border: rgba(0, 0, 0, 0.08);
+            --text-color: #12141c;
+            --text-muted: #5c6273;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
+
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            transition: background-color 0.3s; 
+            min-height: 160vh; /* Высота для эффекта скролла сферы */
+        }
+
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        /* Верхняя панель управления */
+        .controls-nav { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); z-index: 9999; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 50px; display: flex; gap: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .theme-btn { background: none; border: 1px solid var(--text-muted); color: var(--text-color); padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+        .color-dot { width: 16px; height: 16px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-dot.active { border-color: white; }
+
+        /* Рабочий стол */
+        .desktop { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; pointer-events: none; z-index: 1; padding: 20px; }
+
+        /* Общие стили для окон Drag-and-Drop */
+        .window { 
+            position: absolute; 
+            background: var(--card-bg); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--window-border);
+            border-radius: var(--border-radius); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            pointer-events: auto; 
+            overflow: hidden;
+            transition: background 0.3s, border 0.3s;
+        }
+
+        /* Расположение окон на ПК */
+        .win-about { width: 330px; top: 110px; left: 40px; z-index: 15; }
+        .win-projects { width: 380px; top: 150px; left: 410px; z-index: 10; }
+        .win-contact { width: 330px; top: 430px; left: 40px; z-index: 12; }
+
+        /* Адаптивность под мобилки (экраны до 768px) */
+        @media (max-width: 768px) {
+            .window { width: 290px !important; }
+            .win-about { top: 85px; left: 10px; }
+            .win-projects { top: 235px; left: 15px; }
+            .win-contact { top: 460px; left: 20px; }
+        }
+
+        /* Шапка окна */
+        .window-header { 
+            background: rgba(0, 0, 0, 0.15); 
+            padding: 10px 15px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            cursor: move; 
+            border-bottom: 1px solid var(--window-border);
+        }
+        .window-dots { display: flex; gap: 6px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .window-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); font-family: monospace; }
+
+        /* Внутренний контент */
+        .window-content { padding: 20px; }
+        .window-content h2 { font-size: 1.3rem; margin-bottom: 10px; color: var(--accent-color); }
+        .window-content p { font-size: 0.9rem; line-height: 1.5; color: var(--text-color); }
+
+        /* Стили для списка демо-сайтов */
+        .projects-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .project-link { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 12px 16px; 
+            background: rgba(255,255,255,0.03); 
+            border: 1px solid rgba(255,255,255,0.05); 
+            border-radius: 8px; 
+            color: var(--text-color); 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            font-weight: 600;
+            transition: 0.2s; 
+        }
+        .project-link:hover { 
+            background: var(--accent-color); 
+            color: #000; 
+            transform: translateX(4px); 
+        }
+        .project-link span.badge {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+        .project-link:hover span.badge {
+            background: rgba(0,0,0,0.15);
+            color: #000;
+        }
+
+        /* Кнопка связи */
+        .os-btn { display: block; width: 100%; text-align: center; background: var(--accent-color); color: #000; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 15px; transition: 0.2s; }
+        .os-btn:hover { transform: scale(1.02); opacity: 0.9; }
+
+        .bg-hint { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--text-muted); font-size: 0.8rem; text-align: center; pointer-events: none; z-index: 0; width: 90%; }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <nav class="controls-nav">
+        <div style="display:flex; gap:6px;">
+            <button class="theme-btn" onclick="setTheme('light')">Light</button>
+            <button class="theme-btn" onclick="setTheme('dark')">Dark</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <div class="color-dot active" style="background: #00f2ff;" onclick="setAccent('#00f2ff', this)"></div>
+            <div class="color-dot" style="background: #00ff88;" onclick="setAccent('#00ff88', this)"></div>
+            <div class="color-dot" style="background: #bd00ff;" onclick="setAccent('#bd00ff', this)"></div>
+        </div>
+    </nav>
+
+    <div class="desktop">
+
+        <div class="window win-about">
+            <div class="window-header">
+                <div class="window-dots">
+                    <div class="dot" style="background: #ff5f56;"></div>
+                    <div class="dot" style="background: #ffbd2e;"></div>
+                    <div class="dot" style="background: #27c93f;"></div>
+                </div>
+                <div class="window-title">bio.sys</div>
+            </div>
+            <div class="window-content">
+                <h2>Вайб-студия</h2>
+                <p>Привет! Мне 13 лет. Я создаю кастомных Telegram-ботов на Python и разрабатываю интерактивные веб-интерфейсы с 3D-графикой.</p>
+            </div>
+        </div>
+
+        <div class="window win-projects">
+            <div class="window-header">
+                <div class="window-dots">
+                    <div class="dot" style="background: #ff5f5
