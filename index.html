@@ -30,7 +30,7 @@
             background-color: var(--bg-color); 
             color: var(--text-color); 
             transition: background-color 0.3s; 
-            min-height: 150vh; /* Высота для работы скролла сферы */
+            min-height: 150vh;
         }
 
         #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
@@ -47,7 +47,7 @@
         /* Базовые стили окон */
         .window { 
             position: absolute; 
-            width: 320px; /* Дефолтная ширина для ПК */
+            width: 320px; 
             background: var(--card-bg); 
             backdrop-filter: blur(20px); 
             -webkit-backdrop-filter: blur(20px);
@@ -60,12 +60,12 @@
             transition: background 0.3s, border 0.3s;
         }
 
-        /* КООРДИНАТЫ ОКН ДЛЯ ПК */
+        /* Координаты для ПК */
         .win-about { top: 120px; left: 50px; z-index: 10; }
         .win-projects { top: 160px; left: 420px; z-index: 11; }
         .win-contact { top: 440px; left: 50px; z-index: 12; }
 
-        /* Стили для списка твоих демо-сайтов */
+        /* Стили для списка демо-сайтов */
         .project-item { margin: 8px 0; }
         .project-link {
             display: block;
@@ -85,12 +85,11 @@
             transform: translateX(4px);
         }
 
-        /* АДАПТИВ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ (Экран меньше 768px) */
+        /* Адаптив для мобильных устройств */
         @media (max-width: 768px) {
             .window {
-                width: 280px; /* Уменьшаем ширину окон, чтобы влезали в любой телефон */
+                width: 280px;
             }
-            /* Складываем окна аккуратным каскадом с небольшим сдвигом */
             .win-about { top: 90px; left: 10px; }
             .win-projects { top: 220px; left: 20px; }
             .win-contact { top: 490px; left: 30px; }
@@ -168,11 +167,11 @@
                 <p style="margin-bottom: 8px;">Кликни, чтобы запустить проект в новой вкладке:</p>
                 
                 <div class="project-item"><a href="https://website12372.github.io/DemoClasic/" target="_blank" class="project-link">🌐 Демо-версия #1 (Классика)</a></div>
-                <div class="project-item"><a href="https://website12372.github.io/DemoClasic2/" target="_blank" class="project-link">🌐 Демо-версия #2 (Классика)</a></div>
+                <div class="project-item"><a href="https://website12372.github.io/DemoClasic2/" target="_blank" class="project-link">🌐 Демо-версия #2 (Бизнес 2)</a></div>
                 <div class="project-item"><a href="https://website12372.github.io/DemoClasic1/" target="_blank" class="project-link">🌐 Демо-версия #3 (Классика)</a></div>
-                <div class="project-item"><a href="https://website12372.github.io/DemoSite/" target="_blank" class="project-link">🌐 Демо-версия #3 </a></div>
-                <div class="project-item"><a href="https://website12372.github.io/Demosite3/" target="_blank" class="project-link">🌐 Демо-версия #4 </a></div>
-                <div class="project-item"><a href="https://website12372.github.io/Demosite4/" target="_blank" class="project-link">🌐 Демо-версия #5 </a></div>
+                <div class="project-item"><a href="https://website12372.github.io/DemoSite/" target="_blank" class="project-link">🌐 Демо-версия #4</a></div>
+                <div class="project-item"><a href="https://website12372.github.io/Demosite3/" target="_blank" class="project-link">🌐 Демо-версия #5</a></div>
+                <div class="project-item"><a href="https://website12372.github.io/Demosite4/" target="_blank" class="project-link">🌐 Демо-версия #6</a></div>
             </div>
         </div>
 
@@ -240,7 +239,7 @@
 
             function drag(e) {
                 if (!isDragging) return;
-                if (e.type === 'touchmove') e.preventDefault(); // Блокируем системный скролл при переносе окна
+                if (e.type === 'touchmove') e.preventDefault();
                 
                 const event = e.type === 'touchmove' ? e.touches[0] : e;
                 const dx = event.clientX - startX;
